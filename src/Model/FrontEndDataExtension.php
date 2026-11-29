@@ -20,7 +20,16 @@ namespace SunnySideUp\FrontendEditor\Model;
 use SilverStripe\Security\Member;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ReadonlyField;
-use SilverStripe\ORM\ArrayList;
+
+/**
+  * ### @@@@ START REPLACEMENT @@@@ ###
+  * WHY: automated upgrade
+  * OLD: SilverStripe\ORM\ArrayList
+  * NEW: SilverStripe\Model\List\ArrayList ...  (COMPLEX)
+  * EXP: Removed deprecated class SilverStripe\ORM\ArrayList - renamed to ArrayList. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
+  * ### @@@@ STOP REPLACEMENT @@@@ ###
+  */
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\LiteralField;
@@ -30,10 +39,28 @@ use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Model\Explanations\FrontEndEditorRightTitle;
 use SilverStripe\Core\Config\Config;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
-use SilverStripe\ORM\ValidationResult;
+
+/**
+  * ### @@@@ START REPLACEMENT @@@@ ###
+  * WHY: automated upgrade
+  * OLD: SilverStripe\ORM\ValidationResult
+  * NEW: SilverStripe\ORM\Validation\ValidationResult ...  (COMPLEX)
+  * EXP: Removed deprecated class SilverStripe\ORM\ValidationResult - renamed to ValidationResult. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
+  * ### @@@@ STOP REPLACEMENT @@@@ ###
+  */
+use SilverStripe\ORM\Validation\ValidationResult;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\ORM\DB;
-use SilverStripe\ORM\DataExtension;
+
+/**
+  * ### @@@@ START REPLACEMENT @@@@ ###
+  * WHY: automated upgrade
+  * OLD: SilverStripe\ORM\DataExtension
+  * NEW: SilverStripe\Core\Extension ...  (COMPLEX)
+  * EXP: Removed deprecated class SilverStripe\ORM\DataExtension - subclass SilverStripe\Core\Extension instead. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
+  * ### @@@@ STOP REPLACEMENT @@@@ ###
+  */
+use SilverStripe\Core\Extension;
 
 
 
