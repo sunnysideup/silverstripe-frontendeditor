@@ -21,8 +21,8 @@
   ],
   "require": {
     "sunnysideup/dataobjectsorter": "dev-main",
-    "i-lateral/silverstripe-trumbowyg-htmleditor": "*",
-    "silverstripe/recipe-cms": "^4.0 || ^5.0"
+    "i-lateral/silverstripe-trumbowyg-htmleditor": "dev-master",
+    "silverstripe/recipe-cms": "^6.0"
   },
   "extra": {
     "expose": [
