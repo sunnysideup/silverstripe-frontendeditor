@@ -18,14 +18,6 @@ use Sunnysideup\DataObjectSorter\DataObjectOneFieldUpdateController;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\CheckboxSetField;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\Forms\RequiredFields
-  * NEW: SilverStripe\Forms\RequiredFieldsValidator ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\Forms\RequiredFields - renamed to RequiredFieldsValidator. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Forms\RequiredFieldsValidator;
 use SilverStripe\View\Requirements;
 use SilverStripe\Forms\FieldList;
@@ -352,7 +344,7 @@ class FrontEndEditForm extends Form
         if (!$validator) {
             $requiredFields = Config::inst()->get($this->recordBeingEdited->ClassName, 'required_fields');
             if ($requiredFields && is_array($requiredFields)) {
-                $validator = RequiredFields::create($requiredFields);
+                $validator = RequiredFieldsValidator::create($requiredFields);
             } else {
                 $validator = [];
             }

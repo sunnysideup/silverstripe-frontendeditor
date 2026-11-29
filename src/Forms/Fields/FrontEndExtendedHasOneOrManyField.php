@@ -17,24 +17,8 @@ use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\HiddenField;
 use SunnySideUp\FrontendEditor\Model\FrontEndDataExtension;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\ORM\Map
-  * NEW: SilverStripe\Model\List\Map ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\ORM\Map - renamed to Map. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\List\Map;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\ORM\SS_List
-  * NEW: SilverStripe\Model\List\SS_List ...  (COMPLEX)
-  * EXP: Removed deprecated interface SilverStripe\ORM\SS_List - renamed to SilverStripe\Model\List\SS_List. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\List\SS_List;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 use SilverStripe\ORM\DataObject;

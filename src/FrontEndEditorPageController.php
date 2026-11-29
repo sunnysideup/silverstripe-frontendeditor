@@ -22,24 +22,8 @@ use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
 use SilverStripe\Forms\Form;
 use SunnySideUp\FrontendEditor\Forms\FrontEndEditForm;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\ORM\ArrayList
-  * NEW: SilverStripe\Model\List\ArrayList ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\ORM\ArrayList - renamed to ArrayList. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\List\ArrayList;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\View\ArrayData
-  * NEW: SilverStripe\Model\Data\ArrayData ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\View\ArrayData - renamed to ArrayData. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\Data\ArrayData;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 use SilverStripe\Security\Permission;
@@ -106,13 +90,6 @@ class FrontEndEditorPageController extends PageController
     );
 
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * OLD:     public function init() (ignore case)
-  * NEW:     protected function init() (COMPLEX)
-  * EXP: Controller init functions are now protected  please check that is a controller.
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
     protected function init()
     {
         parent::init();
@@ -221,14 +198,6 @@ class FrontEndEditorPageController extends PageController
     {
         if (isset($_GET["ajax"]) && $_GET["ajax"]) {
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: ->RenderWith( (ignore case)
-  * NEW: ->RenderWith( (COMPLEX)
-  * EXP: Check that the template location is still valid!
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
             return $this->RenderWith("FrontEndEditorPageAjaxVersion");
         }
         if (! $this->recordBeingEdited) {
@@ -532,14 +501,6 @@ class FrontEndEditorPageController extends PageController
     public function showsequences($request)
     {
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: ->RenderWith( (ignore case)
-  * NEW: ->RenderWith( (COMPLEX)
-  * EXP: Check that the template location is still valid!
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
         return $this->RenderWith('FrontEndEditorPageStartSequence', 'Page');
     }
 

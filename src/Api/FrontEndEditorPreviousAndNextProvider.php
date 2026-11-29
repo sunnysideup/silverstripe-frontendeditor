@@ -6,38 +6,14 @@ use SilverStripe\Core\Injector\Injector;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorPreviousAndNextSequencer;
 use SilverStripe\Core\ClassInfo;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\ORM\ArrayList
-  * NEW: SilverStripe\Model\List\ArrayList ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\ORM\ArrayList - renamed to ArrayList. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 use SunnySideUp\FrontendEditor\Model\Explanations\FrontEndEditorSequencerExplanation;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\View\ArrayData
-  * NEW: SilverStripe\Model\Data\ArrayData ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\View\ArrayData - renamed to ArrayData. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\Data\ArrayData;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: SilverStripe\View\ViewableData
-  * NEW: SilverStripe\Model\ModelData ...  (COMPLEX)
-  * EXP: Removed deprecated class SilverStripe\View\ViewableData - renamed to ModelData. See: https://docs.silverstripe.org/en/6/changelogs/6.0.0/
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
 use SilverStripe\Model\ModelData;
 
 /**
@@ -46,7 +22,7 @@ use SilverStripe\Model\ModelData;
  * it provides functions that are independent from the
  * sequencer being used so that it can run any type of sequence.
  */
-class FrontEndEditorPreviousAndNextProvider extends ViewableData
+class FrontEndEditorPreviousAndNextProvider extends ModelData
 {
     /**
      * cached variable for a singleton pattern
