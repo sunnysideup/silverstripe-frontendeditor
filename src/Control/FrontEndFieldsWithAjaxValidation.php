@@ -2,7 +2,6 @@
 
 namespace SunnySideUp\FrontendEditor\Control;
 
-use SilverStripe\Core\Convert;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Security;
 use SilverStripe\Core\Injector\Injector;
@@ -25,11 +24,11 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
     public function check($request)
     {
 
-        $className = Convert::raw2sql($this->request->param('ClassName'));
+        $className = (string) $this->request->param('ClassName');
         //this is a bit of a hack...
         $id = intval($this->request->param('OtherID'));
-        $field = Convert::raw2sql($this->request->param('FieldName'));
-        $value = Convert::raw2sql($this->request->getVar('val'));
+        $field = (string) $this->request->param('FieldName');
+        $value = (string) $this->request->getVar('val');
         $returnValue = 'ok';
         if ($this->classAndFieldExist($className, $field)) {
             if ($id) {
@@ -39,7 +38,7 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
 
                 $obj = DataObject::get_one($className);
             }
-            if ($obj->canEdit()) {
+            if ($obj && $obj->canEdit()) {
                 $validation = $obj->FrontEndFieldsWithAjaxValidation();
                 $method = $validation[$field];
                 $classAndMethod = explode('.', $method);
@@ -104,7 +103,7 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
 
     protected function classAndFieldExist($className, $field): bool
     {
-        if (class_exists($className)) {
+        if (class_exists($className) && is_subclass_of($className, DataObject::class)) {
             $obj = Injector::inst()->get($className);
             if ($obj) {
 
