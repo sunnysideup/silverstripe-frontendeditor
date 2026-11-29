@@ -20,7 +20,8 @@ namespace SunnySideUp\FrontendEditor\Model;
 use SilverStripe\Security\Member;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ReadonlyField;
-use SilverStripe\ORM\ArrayList;
+
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\LiteralField;
@@ -30,17 +31,19 @@ use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Model\Explanations\FrontEndEditorRightTitle;
 use SilverStripe\Core\Config\Config;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
-use SilverStripe\ORM\ValidationResult;
+
+use SilverStripe\ORM\Validation\ValidationResult;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\ORM\DB;
-use SilverStripe\ORM\DataExtension;
+
+use SilverStripe\Core\Extension;
 
 
 
 
 
 
-class FrontEndDataExtension extends DataExtension
+class FrontEndDataExtension extends Extension
 {
     public static $db = array(
         "FrontEndRootCanEditObject" => "Varchar(150)"
@@ -226,14 +229,6 @@ class FrontEndDataExtension extends DataExtension
     public function validate(ValidationResult $validationResult)
     {
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: $this->owner->class (case sensitive)
-  * NEW: get_class($this->owner) (COMPLEX)
-  * EXP: See: https://docs.silverstripe.org/en/4/changelogs/4.0.0#object-replace
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
         $requiredFields = Config::inst()->get(get_class($this->owner), 'required_fields');
         if ($requiredFields) {
             foreach ($requiredFields as $name) {

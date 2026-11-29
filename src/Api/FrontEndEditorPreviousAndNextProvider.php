@@ -5,13 +5,16 @@ namespace SunnySideUp\FrontendEditor\Api;
 use SilverStripe\Core\Injector\Injector;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorPreviousAndNextSequencer;
 use SilverStripe\Core\ClassInfo;
-use SilverStripe\ORM\ArrayList;
+
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 use SunnySideUp\FrontendEditor\Model\Explanations\FrontEndEditorSequencerExplanation;
-use SilverStripe\View\ArrayData;
+
+use SilverStripe\Model\Data\ArrayData;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
-use SilverStripe\View\ViewableData;
+
+use SilverStripe\Model\ModelData;
 
 /**
  *
@@ -19,7 +22,7 @@ use SilverStripe\View\ViewableData;
  * it provides functions that are independent from the
  * sequencer being used so that it can run any type of sequence.
  */
-class FrontEndEditorPreviousAndNextProvider extends ViewableData
+class FrontEndEditorPreviousAndNextProvider extends ModelData
 {
     /**
      * cached variable for a singleton pattern

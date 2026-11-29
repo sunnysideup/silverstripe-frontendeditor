@@ -14,10 +14,13 @@ use SunnySideUp\FrontendEditor\FrontEndEditorPage;
 use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 use SilverStripe\Security\Permission;
-use SilverStripe\ORM\ArrayList;
+
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\ORM\SS_List;
-use SilverStripe\View\ViewableData;
+
+use SilverStripe\Model\List\SS_List;
+
+use SilverStripe\Model\ModelData;
 
 
 
@@ -32,7 +35,7 @@ use SilverStripe\View\ViewableData;
  *
  */
 
-abstract class FrontEndEditorPreviousAndNextSequencer extends ViewableData
+abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
 {
 
 

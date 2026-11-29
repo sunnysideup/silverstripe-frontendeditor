@@ -16,8 +16,10 @@ use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\HiddenField;
 use SunnySideUp\FrontendEditor\Model\FrontEndDataExtension;
-use SilverStripe\ORM\Map;
-use SilverStripe\ORM\SS_List;
+
+use SilverStripe\Model\List\Map;
+
+use SilverStripe\Model\List\SS_List;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Forms\DropdownField;

@@ -21,8 +21,10 @@ use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
 use SilverStripe\Forms\Form;
 use SunnySideUp\FrontendEditor\Forms\FrontEndEditForm;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\View\ArrayData;
+
+use SilverStripe\Model\List\ArrayList;
+
+use SilverStripe\Model\Data\ArrayData;
 use SunnySideUp\FrontendEditor\Interfaces\FrontEndEditable;
 use SilverStripe\Security\Permission;
 use SilverStripe\Control\Director;
@@ -88,13 +90,6 @@ class FrontEndEditorPageController extends PageController
     );
 
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * OLD:     public function init() (ignore case)
-  * NEW:     protected function init() (COMPLEX)
-  * EXP: Controller init functions are now protected  please check that is a controller.
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
     protected function init()
     {
         parent::init();
@@ -203,14 +198,6 @@ class FrontEndEditorPageController extends PageController
     {
         if (isset($_GET["ajax"]) && $_GET["ajax"]) {
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: ->RenderWith( (ignore case)
-  * NEW: ->RenderWith( (COMPLEX)
-  * EXP: Check that the template location is still valid!
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
             return $this->RenderWith("FrontEndEditorPageAjaxVersion");
         }
         if (! $this->recordBeingEdited) {
@@ -514,14 +501,6 @@ class FrontEndEditorPageController extends PageController
     public function showsequences($request)
     {
 
-/**
-  * ### @@@@ START REPLACEMENT @@@@ ###
-  * WHY: automated upgrade
-  * OLD: ->RenderWith( (ignore case)
-  * NEW: ->RenderWith( (COMPLEX)
-  * EXP: Check that the template location is still valid!
-  * ### @@@@ STOP REPLACEMENT @@@@ ###
-  */
         return $this->RenderWith('FrontEndEditorPageStartSequence', 'Page');
     }
 

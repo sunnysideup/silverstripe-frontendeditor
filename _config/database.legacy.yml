@@ -1,4 +1,5 @@
-SilverStripe\ORM\DatabaseAdmin:
+
+SilverStripe\Dev\Command\DbBuild:
   classname_value_remapping:
     FrontEndFieldsWithAjaxValidation: SunnySideUp\FrontendEditor\Control\FrontEndFieldsWithAjaxValidation
     FrontEndEditorExplanationsBaseClass: SunnySideUp\FrontendEditor\Model\FrontEndEditorExplanationsBaseClass

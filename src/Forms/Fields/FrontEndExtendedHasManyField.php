@@ -6,7 +6,8 @@ namespace SunnySideUp\FrontendEditor\Forms\Fields;
 
 use SilverStripe\Forms\CheckboxSetField;
 use SunnySideUp\FrontendEditor\Model\FrontEndDataExtension;
-use SilverStripe\ORM\SS_List;
+
+use SilverStripe\Model\List\SS_List;
 use SilverStripe\Forms\LiteralField;
 
 
