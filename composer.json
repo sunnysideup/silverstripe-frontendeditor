@@ -20,7 +20,7 @@
     }
   ],
   "require": {
-    "sunnysideup/dataobjectsorter": "5.x-dev",
+    "sunnysideup/dataobjectsorter": "dev-main",
     "i-lateral/silverstripe-trumbowyg-htmleditor": "*",
     "silverstripe/recipe-cms": "^4.0 || ^5.0"
   },
