@@ -174,7 +174,7 @@ class FrontEndEditorPreviousAndNextProvider extends ModelData
      */
     public function HasSequencer(): bool
     {
-        return $this->getSequencer() ? true : false;
+        return (bool) $this->getSequencer();
     }
 
     /**
@@ -183,7 +183,7 @@ class FrontEndEditorPreviousAndNextProvider extends ModelData
      */
     public function HasCurrentRecordBeingEdited(): bool
     {
-        return $this->HasSequencer() && $this->getCurrentRecordBeingEdited() ? true : false;
+        return $this->HasSequencer() && $this->getCurrentRecordBeingEdited();
     }
 
     protected static $mySequencer = null;
@@ -458,7 +458,7 @@ class FrontEndEditorPreviousAndNextProvider extends ModelData
         /** @var DataObject $object */
         $object = $this->PreviousPageObject();
 
-        return $object && $object->exists() ? true : false;
+        return $object && $object->exists();
     }
 
     /**
@@ -475,7 +475,7 @@ class FrontEndEditorPreviousAndNextProvider extends ModelData
         /** @var DataObject $object */
         $object = $this->NextPageObject();
 
-        return $object && $object->exists() ? true : false;
+        return $object && $object->exists();
     }
 
     /**
@@ -500,7 +500,7 @@ class FrontEndEditorPreviousAndNextProvider extends ModelData
 
     protected function CanAddAnotherOfThisClass($className, $currentRecordIsNew = false): bool
     {
-        return $this->runOnSequencer('CanAddAnotherOfThisClass', false, $className, $params = [$currentRecordIsNew]);
+        return $this->runOnSequencer('CanAddAnotherOfThisClass', false, $className);
     }
 
 

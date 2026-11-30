@@ -36,7 +36,7 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
                 $obj = $className::get()->byID($id);
             } else {
 
-                $obj = DataObject::get_one($className);
+                $obj = $className::get()->setUseCache(true)->first();
             }
             if ($obj && $obj->canEdit()) {
                 $validation = $obj->FrontEndFieldsWithAjaxValidation();
@@ -78,7 +78,7 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
         if ($others->count() > 0) {
             $list = [];
             foreach ($others as $other) {
-                $list[] = '<a href="'.$other->FrontEndEditLink().'">'.$other->FrontEndShortTitle().'</a>';
+                $list[] = '<a href="'.htmlspecialchars((string) $other->FrontEndEditLink(), ENT_QUOTES).'">'.htmlspecialchars((string) $other->FrontEndShortTitle(), ENT_QUOTES).'</a>';
             }
             return '
                 There is another entry with the same value. '.implode(', ', $list);

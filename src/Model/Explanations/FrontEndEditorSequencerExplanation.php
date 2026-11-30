@@ -7,17 +7,19 @@ use SunnySideUp\FrontendEditor\Model\FrontEndEditorExplanationsBaseClass;
 class FrontEndEditorSequencerExplanation extends FrontEndEditorExplanationsBaseClass
 {
 
-    private static $field_labels = array(
+    private static $table_name = 'FrontEndEditorSequencerExplanation';
+
+    private static $field_labels = [
         "ObjectClassName" => "Sequence Code",
         "ClassNameNice" => "Sequence Name",
         "LongDescription" => "Introduction to Sequence"
-    );
+    ];
 
-    private static $summary_fields = array(
+    private static $summary_fields = [
         "ClassNameNice" => "Sequence",
         "ShortDescription" => "Short Description",
         "HasLongDescriptionNice" => "Has Long description"
-    );
+    ];
 
     private static $singular_name = 'Sequence Data-Entry Information';
 

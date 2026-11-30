@@ -22,7 +22,8 @@
   "require": {
     "sunnysideup/dataobjectsorter": "dev-main",
     "i-lateral/silverstripe-trumbowyg-htmleditor": "*",
-    "silverstripe/recipe-cms": "^6.0"
+    "silverstripe/recipe-cms": "^6.0",
+    "silverstripe/framework": "^6.3.10"
   },
   "extra": {
     "expose": [

@@ -2,7 +2,6 @@
 
 namespace SunnySideUp\FrontendEditor\Model\Explanations;
 
-use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\ReadonlyField;
@@ -10,27 +9,29 @@ use SunnySideUp\FrontendEditor\Model\FrontEndEditorExplanationsBaseClass;
 
 class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
 {
-    private static $field_labels = array(
+    private static $table_name = 'FrontEndEditorRightTitle';
+
+    private static $field_labels = [
         "ObjectClassName" => "DataObject Code",
         "ObjectFieldName" => "Field Name Code",
         "ClassNameNice" => "Class",
         "FieldNameNice" => "Field",
         "LongDescription" => "Extended Description - use with care if necessary"
-    );
+    ];
 
-    private static $summary_fields = array(
+    private static $summary_fields = [
         "ClassNameNice" => "DataObject",
         "ObjectFieldName" => "Field Code",
         "FieldNameNice" => "Field Name",
         "ShortDescription" => "Description",
         "HasLongDescriptionNice" => "Has Long description"
-    );
+    ];
 
-    private static $searchable_fields = array(
+    private static $searchable_fields = [
         "ObjectClassName" => "PartialMatchFilter",
         "ObjectFieldName" => "PartialMatchFilter",
         "ShortDescription" => "PartialMatchFilter"
-    );
+    ];
 
 
     private static $singular_name = 'Individual Field Explanation';
@@ -51,7 +52,7 @@ class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
         $objects = FrontEndEditorRightTitle::get()
 
 
-            ->filter(array("ObjectClassName" => $className));
+            ->filter(["ObjectClassName" => $className]);
         foreach ($objects as $object) {
             if ($object->HasDescription()) {
                 $array[$object->ObjectFieldName] = $object->BestDescription();
@@ -72,17 +73,13 @@ class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
 
     public static function add_or_find_field($className, $fieldName, $defaultValue = "")
     {
-        $filter = array(
+        $filter = [
 
 
             "ObjectClassName" => $className,
             "ObjectFieldName" => $fieldName
-        );
-        $obj = DataObject::get_one(
-            FrontEndEditorRightTitle::class,
-            $filter,
-            $cacheDataObjectGetOne = false
-        );
+        ];
+        $obj = FrontEndEditorRightTitle::get()->setUseCache($cacheDataObjectGetOne = false)->filter($filter)->first();
         if (!$obj) {
             $obj = FrontEndEditorRightTitle::create($filter);
             $obj->DefaultValue = $defaultValue;
@@ -131,7 +128,7 @@ class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
             $combo = $row['COMBO'];
 
 
-            list($className, $fieldName) = explode(',', $combo);
+            [$className, $fieldName] = explode(',', $combo);
 
 
             if ($className && $fieldName) {
@@ -183,13 +180,8 @@ class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
 
     public function getFieldNameNice($className = null, $fieldName = null)
     {
-        if ($className === null) {
-
-            $className = $this->ObjectClassName;
-        }
-        if ($fieldName === null) {
-            $fieldName = $this->ObjectFieldName;
-        }
+        $className ??= $this->ObjectClassName;
+        $fieldName ??= $this->ObjectFieldName;
 
         if (!isset(self::$_cache_for_field_labels[$className])) {
 
@@ -220,13 +212,12 @@ class FrontEndEditorRightTitle extends FrontEndEditorExplanationsBaseClass
     {
         if ($this->getHasLongDescription()) {
             return $this->LongDescription;
-        } else {
-            if ($this->ShortDescription) {
-                return $this->ShortDescription;
-            }
-            if ($this->DefaultValue) {
-                return $this->DefaultValue;
-            }
+        }
+        if ($this->ShortDescription) {
+            return $this->ShortDescription;
+        }
+        if ($this->DefaultValue) {
+            return $this->DefaultValue;
         }
         return '';
     }

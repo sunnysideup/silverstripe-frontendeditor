@@ -16,12 +16,6 @@ class FrontEndExtendedHasManyField extends FrontEndExtendedHasOneOrManyField
 {
 
     /**
-     * e.g. MyObjects
-     * @var string
-     */
-    protected $hasManyField = "";
-
-    /**
      * e.g. MyForeignObjectClass
      * @var string
      */
@@ -39,10 +33,15 @@ class FrontEndExtendedHasManyField extends FrontEndExtendedHasOneOrManyField
     protected $selectExistingFieldClassName = CheckboxSetField::class;
 
 
-    public function __construct($name, $title)
+    /**
+     * @param string $name
+     */
+    public function __construct(/**
+     * e.g. MyObjects
+     */
+    protected $hasManyField, $title)
     {
-        $this->hasManyField = $name;
-        return parent::__construct($name, $title);
+        return parent::__construct($this->hasManyField, $title);
     }
 
     /**
@@ -59,7 +58,7 @@ class FrontEndExtendedHasManyField extends FrontEndExtendedHasOneOrManyField
     }
 
 
-    public function getForeignClassName()
+    protected function getForeignClassName()
     {
         return $this->hasManyClassName;
     }
@@ -110,18 +109,18 @@ class FrontEndExtendedHasManyField extends FrontEndExtendedHasOneOrManyField
                                 $deleteLink = "";
                                 $deleteAlternatives = $this->recordBeingEdited->FrontEndDeleteAlternatives();
                                 //note the difference between NULL and FALSE
-                                $deleteAlternative = isset($deleteAlternatives[$hasManyField]) ? $deleteAlternatives[$hasManyField] : null;
+                                $deleteAlternative = $deleteAlternatives[$hasManyField] ?? null;
                                 if ($deleteAlternative !== false) {
                                     if ($hasManyObject->canDelete()) {
-                                        $deleteLink = "<a class=\"frontEndRemoveLink\" href=\"".$this->recordBeingEdited->FrontEndRemoveRelationLink($hasManyField, $hasManyObject->ID)."\">✗</a>";
+                                        $deleteLink = '<a class="frontEndRemoveLink" href="'.$this->recordBeingEdited->FrontEndRemoveRelationLink($hasManyField, $hasManyObject->ID).'">✗</a>';
                                     }
                                 }
                                 $this->push(
                                     LiteralField::create(
                                         $hasManyField."_EDIT_".$hasManyObject->ID,
-                                        "<h5 class=\"frontEndEditAndRemoveLinks\" id=\"EDIT_AND_REMOVE_LINK_HEADING_".$hasManyObject->ClassName."_".$hasManyObject->ID."\">
+                                        '<h5 class="frontEndEditAndRemoveLinks" id="EDIT_AND_REMOVE_LINK_HEADING_'.$hasManyObject->ClassName."_".$hasManyObject->ID."\">
                                             ".$deleteLink."
-                                            <a class=\"frontEndEditLink\" href=\"".$hasManyObject->FrontEndEditLink()."\">".$hasManyObject->FrontEndEditIcon()." ".$hasManyObject->FrontEndShortTitle()."</a>
+                                            <a class=\"frontEndEditLink\" href=\"".$hasManyObject->FrontEndEditLink().'">'.$hasManyObject->FrontEndEditIcon()." ".$hasManyObject->FrontEndShortTitle()."</a>
                                             <div class=\"extendedDescriptionForRelation\">".$hasManyObject->FrontEndExtendedTitle()."</div>
                                         </h5>"
                                     )
@@ -133,8 +132,8 @@ class FrontEndExtendedHasManyField extends FrontEndExtendedHasOneOrManyField
                         $this->push(
                             LiteralField::create(
                                 $hasManyField."_ADD",
-                                "<h5 class=\"frontEndAddLink\" id=\"ADD_LINK_HEADING".$hasManyObjectSingleton->ClassName."\">
-                                    <a href=\"".$this->recordBeingEdited->FrontEndAddRelationLink($hasManyField)."\"><span>[+]</span> "._t("FrontEndEdtior.ADD", "add")." ".$this->Title()."</a>
+                                '<h5 class="frontEndAddLink" id="ADD_LINK_HEADING'.$hasManyObjectSingleton->ClassName."\">
+                                    <a href=\"".$this->recordBeingEdited->FrontEndAddRelationLink($hasManyField).'"><span>[+]</span> '._t("FrontEndEdtior.ADD", "add")." ".$this->Title()."</a>
                                 </h5>"
                             )
                         );

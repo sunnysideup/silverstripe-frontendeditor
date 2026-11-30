@@ -14,36 +14,36 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
 
     private static $table_name = 'FrontEndEditorExplanationsBaseClass';
 
-    private static $db = array(
+    private static $db = [
         "ObjectClassName" => "Varchar(100)",
         "ObjectFieldName" => "Varchar(100)",
         "ShortDescription" => "Varchar(255)",
         "LongDescription" => "HTMLText",
         "DefaultValue" => "Varchar(255)"
-    );
+    ];
 
-    private static $indexes = array(
+    private static $indexes = [
         "ObjectClassName" => true,
         "ObjectFieldName" => true,
         "Unique" => [
             "type" => "unique",
             "columns" => ['ObjectClassName', 'ObjectFieldName'],
         ]
-    );
+    ];
 
-    private static $casting = array(
+    private static $casting = [
         "Title" => "Varchar",
         "ClassNameNice" => "Varchar",
         "FieldNameNice" => "Varchar",
         "HasLongDescription" => "Boolean",
         "HasLongDescriptionNice" => "Varchar"
-    );
+    ];
 
 
-    private static $searchable_fields = array(
+    private static $searchable_fields = [
         "ObjectClassName" => "PartialMatchFilter",
         "ShortDescription" => "PartialMatchFilter"
-    );
+    ];
 
     private static $default_sort = "ObjectClassName ASC";
 
@@ -70,22 +70,18 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
         if (isset(self::$_cache_for_explanation_objects[$key])) {
             //do nothing
         } else {
-            $filter = array(
+            $filter = [
 
 
                 "ObjectClassName" => $className
-            );
-            $obj = DataObject::get_one(
-                $type,
-                $filter,
-                $cacheDataObjectGetOne = false
-            );
+            ];
+            $obj = $type::get()->setUseCache($cacheDataObjectGetOne = false)->filter($filter)->first();
             if (! $obj) {
                 $obj = $type::create($filter);
             }
             $id = $obj->write();
 
-            self::$_cache_for_explanation_objects[$key] = DataObject::get_one($type, ['ID' => $id]);
+            self::$_cache_for_explanation_objects[$key] = $type::get()->setUseCache(true)->filter(['ID' => $id])->first();
         }
 
         return self::$_cache_for_explanation_objects[$key];
@@ -180,10 +176,7 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
     protected function getClassNameObjectFromCache($className = null)
     {
 
-        if ($className === null) {
-
-            $className = $this->ObjectClassName;
-        }
+        $className ??= $this->ObjectClassName;
 
 
         if (! isset(self::$_cache_for_class_objects[$className])) {
@@ -213,10 +206,7 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
     public function getClassNameNice($className = null): string
     {
 
-        if ($className === null) {
-
-            $className = $this->ObjectClassName;
-        }
+        $className ??= $this->ObjectClassName;
 
 
         if ($obj = $this->getClassNameObjectFromCache($className)) {
@@ -243,7 +233,7 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
      */
     public function getHasLongDescription(): bool
     {
-        return strlen($this->LongDescription) > 10 ? true : false;
+        return strlen($this->LongDescription) > 10;
     }
 
     /**
@@ -254,6 +244,7 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
     {
         return $this->getHasLongDescriptionNice();
     }
+
     public function getHasLongDescriptionNice(): string
     {
         return $this->HasLongDescription() ? "yes" : "no";
@@ -267,9 +258,8 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
     {
         if ($this->getHasLongDescription()) {
             return $this->LongDescription;
-        } else {
-            return $this->ShortDescription;
         }
+        return $this->ShortDescription;
         return '';
     }
 
@@ -281,12 +271,8 @@ class FrontEndEditorExplanationsBaseClass extends DataObject
     {
         if ($this->getHasLongDescription()) {
             return true;
-        } else {
-            if ($this->ShortDescription) {
-                return true;
-            }
         }
-        return false;
+        return (bool) $this->ShortDescription;
     }
 
 

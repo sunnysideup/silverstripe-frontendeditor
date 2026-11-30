@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SunnySideUp\FrontendEditor\Cms;
 
 
@@ -24,12 +26,11 @@ class FrontEndEditorAdmin extends ModelAdmin
 
     private static $menu_title = 'Front End Editor';
 
-    private static $managed_models = array(
+    private static $managed_models = [
         FrontEndEditorSequencerExplanation::class,
         FrontEndEditorClassExplanation::class,
         FrontEndEditorRightTitle::class
-    );
+    ];
 
     private static $menu_icon = 'frontendeditor/images/treeicons/FrontEndEditorAdmin.png';
 }
-

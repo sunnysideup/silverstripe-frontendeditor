@@ -5,6 +5,7 @@ namespace SunnySideUp\FrontendEditor\Forms;
 
 
 
+use SilverStripe\Control\Controller;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
 use SilverStripe\Forms\LiteralField;
 use SunnySideUp\FrontendEditor\Forms\Fields\FrontEndExtendedHasOneField;
@@ -35,14 +36,14 @@ use SilverStripe\Forms\ToggleCompositeField;
 
 class FrontEndEditForm extends Form
 {
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         "createnew",
         "save",
         "saveandgoback",
         "saveandgonext",
         "saveandaddanother",
         "deleterecord"
-    );
+    ];
 
     protected $recordBeingEdited = null;
 
@@ -177,7 +178,7 @@ class FrontEndEditForm extends Form
                 $obj = FrontEndEditorRightTitle::add_or_find_field(
                     $this->recordBeingEdited->ClassName,
                     $fieldName,
-                    isset($rightTitles[$fieldName]) ? $rightTitles[$fieldName] : ''
+                    $rightTitles[$fieldName] ?? ''
                 );
             }
         }
@@ -233,7 +234,7 @@ class FrontEndEditForm extends Form
                                 $siblingEditLink = DataObjectOneFieldUpdateController::popup_link(
                                     $siblingClassName,
                                     $fieldName,
-                                    $where = "\"".$tableNameVersioned."\".\"ID\" IN (".implode(",", $siblingArray).")",
+                                    $where = '"'.$tableNameVersioned.'"."ID" IN ('.implode(",", $siblingArray).")",
                                     $sort = '',
                                     $linkText = $field->Title(),
                                     "FrontEndShortAndExtendedTitle"
@@ -274,9 +275,9 @@ class FrontEndEditForm extends Form
 
 
         //add classname + ID
-        $fields->push(new HiddenField("IDToUse", $this->recordBeingEdited->ID, $this->recordBeingEdited->ID));
-        $fields->push(new HiddenField("ClassNameToUse", $this->recordBeingEdited->ClassName, $this->recordBeingEdited->ClassName));
-        $fields->push(new HiddenField("RelationsBeingSaved", implode(",", $this->relationsBeingSaved), implode(",", $this->relationsBeingSaved)));
+        $fields->push(HiddenField::create("IDToUse", $this->recordBeingEdited->ID, $this->recordBeingEdited->ID));
+        $fields->push(HiddenField::create("ClassNameToUse", $this->recordBeingEdited->ClassName, $this->recordBeingEdited->ClassName));
+        $fields->push(HiddenField::create("RelationsBeingSaved", implode(",", $this->relationsBeingSaved), implode(",", $this->relationsBeingSaved)));
 
 
         //make readonly
@@ -296,9 +297,9 @@ class FrontEndEditForm extends Form
         $currentlyAddingTo = "";
         foreach ($fields as $field) {
             $fieldName = $field->ID();
-            $headerStartsHere = isset($headerArray[$fieldName]) ? true : false;
+            $headerStartsHere = isset($headerArray[$fieldName]);
             if ($headerStartsHere) {
-                $headerIsStandard = (is_string($headerArray[$fieldName])) ? true : false;
+                $headerIsStandard = is_string($headerArray[$fieldName]);
             } else {
                 $headerIsStandard = false;
             }
@@ -346,7 +347,7 @@ class FrontEndEditForm extends Form
             if ($requiredFields && is_array($requiredFields)) {
                 $validator = RequiredFieldsValidator::create($requiredFields);
             } else {
-                $validator = [];
+                $validator = null;
             }
         }
         //set colour to forms border ...
@@ -373,7 +374,7 @@ class FrontEndEditForm extends Form
             "var FrontEndEditFormFormSelector = '#".$this->FormName()."'; ",
             "FrontEndEditFormFormSelector"
         );
-        if (($this->recordBeingEdited && $this->recordBeingEdited->ID) || (isset($_GET["reusedata"]) && $_GET["reusedata"])) {
+        if (($this->recordBeingEdited && $this->recordBeingEdited->ID) || (Controller::curr()->getRequest()->getVar("reusedata"))) {
             $this->loadDataFrom($this->recordBeingEdited);
             $oldData = FrontEndEditorSessionManager::get_form_data();
             if ($oldData && (is_array($oldData) || is_object($oldData))) {
@@ -465,7 +466,7 @@ class FrontEndEditForm extends Form
             }
             $this->relationsBeingSaved = explode(",", $data["RelationsBeingSaved"]);
             foreach ($this->recordBeingEdited->hasOne() as $name => $type) {
-                $name = $name."ID";
+                $name .= "ID";
                 if (isset($data[$name])) {
                     $this->recordBeingEdited->$name = (int)preg_replace("/[^0-9]/", "", $data[$name]);
                 }
@@ -481,9 +482,8 @@ class FrontEndEditForm extends Form
                 $form->sessionMessage("ERROR - Could not save data: ".$validationResult->message(), "bad");
                 if (! $this->recordBeingEdited->ID) {
                     return $controller->redirect($controller->Link()."?reusedata=1");
-                } else {
-                    return $controller->redirectBack();
                 }
+                return $controller->redirectBack();
             }
 
             FrontEndEditorSessionManager::clear_form_data();
@@ -521,27 +521,25 @@ class FrontEndEditForm extends Form
 
             $ajaxGetVariable = "";
             if (Director::is_ajax()) {
-                $ajaxGetVariable = "?ajax=".rand(0, 99999999);
+                $ajaxGetVariable = "?ajax=".random_int(0, 99999999);
             }
 
             if ($this->isGoBack) {
                 if ($controller->HasSequence()) {
                     return $controller->redirect($controller->PreviousSequenceLink().$ajaxGetVariable);
-                } else {
-                    if ($previousObject = $this->previousObject()) {
-                        $this->clearPreviousObject();
-                        return $controller->redirect($previousObject->FrontEndEditLink().$ajaxGetVariable);
-                    }
+                }
+                if ($previousObject = $this->previousObject()) {
+                    $this->clearPreviousObject();
+                    return $controller->redirect($previousObject->FrontEndEditLink().$ajaxGetVariable);
                 }
             }
 
             if ($this->isGoNext) {
                 if ($controller->HasSequence()) {
                     return $controller->redirect($controller->NextSequenceLink().$ajaxGetVariable);
-                } else {
-                    if ($nextObject = $this->nextObject()) {
-                        return $controller->redirect($nextObject->FrontEndEditLink().$ajaxGetVariable);
-                    }
+                }
+                if ($nextObject = $this->nextObject()) {
+                    return $controller->redirect($nextObject->FrontEndEditLink().$ajaxGetVariable);
                 }
             } elseif ($this->isAddAnother) {
                 if ($controller->HasSequence()) {
@@ -621,10 +619,10 @@ class FrontEndEditForm extends Form
 
 
                 ->HasNextPage($className);
-        } else {
-            return false;
-            // return FrontEndEditorSessionManager::previous_object_based_on_browsing($this->recordBeingEdited);
         }
+        return false;
+        // return FrontEndEditorSessionManager::previous_object_based_on_browsing($this->recordBeingEdited);
+
     }
 
     /**
@@ -643,9 +641,8 @@ class FrontEndEditForm extends Form
 
 
                 ->HasPreviousPage($className);
-        } else {
-            return FrontEndEditorSessionManager::previous_object_based_on_browsing($this->recordBeingEdited) ? true : false;
         }
+        return (bool) FrontEndEditorSessionManager::previous_object_based_on_browsing($this->recordBeingEdited);
     }
 
     /**
@@ -655,13 +652,12 @@ class FrontEndEditForm extends Form
     public function CanAddAnotherOfThisClass()
     {
         if ($this->controller->HasSequence()) {
-            $currentRecordIsNew = $this->recordBeingEdited->exists() ? false : true;
+            $currentRecordIsNew = !$this->recordBeingEdited->exists();
             return $this
                 ->PreviousAndNextSequencer()
                 ->CanAddAnotherOfThisClass($this->recordBeingEdited->ClassName, $currentRecordIsNew);
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**

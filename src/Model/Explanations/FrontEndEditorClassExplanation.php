@@ -7,17 +7,19 @@ use SunnySideUp\FrontendEditor\Model\FrontEndEditorExplanationsBaseClass;
 
 class FrontEndEditorClassExplanation extends FrontEndEditorExplanationsBaseClass
 {
-    private static $field_labels = array(
+    private static $table_name = 'FrontEndEditorClassExplanation';
+
+    private static $field_labels = [
         "ObjectClassName" => "DataObject Code",
         "ClassNameNice" => DataObject::class,
         "LongDescription" => "Details of DataObject"
-    );
+    ];
 
-    private static $summary_fields = array(
+    private static $summary_fields = [
         "ClassNameNice" => "DataObject",
         "ShortDescription" => "Short Description",
         "HasLongDescriptionNice" => "Has Long Description"
-    );
+    ];
 
     private static $singular_name = 'Data-Entry Explanation for DataObject';
 

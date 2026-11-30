@@ -68,7 +68,7 @@ abstract class FrontEndExtendedHasOneOrManyField extends CompositeField
     protected function getHeadingField()
     {
         $id = $this->getCalculatedFieldName(true)."_HEADING";
-        return LiteralField::create($id, "<h3 class=\"frontEndHasOneRelationHeader\" id=\"".$id."\">".$this->Title()."</h3>");
+        return LiteralField::create($id, '<h3 class="frontEndHasOneRelationHeader" id="'.$id.'">'.$this->Title()."</h3>");
     }
 
     /**
@@ -79,7 +79,7 @@ abstract class FrontEndExtendedHasOneOrManyField extends CompositeField
     {
         if ($rightTitle = $this->RightTitle()) {
             $id = $this->getCalculatedFieldName(true)."_RIGHT_TITLE";
-            return LiteralField::create($id, "<label class=\"frontEndRelationField right\" for=\"".$this->getCalculatedFieldName(true)."\">".$rightTitle."</label>");
+            return LiteralField::create($id, '<label class="frontEndRelationField right" for="'.$this->getCalculatedFieldName(true).'">'.$rightTitle."</label>");
         }
     }
 
@@ -244,7 +244,7 @@ abstract class FrontEndExtendedHasOneOrManyField extends CompositeField
 
                                 $object = $className::get()->byID($id);
                                 if ($object) {
-                                    $dropdownSource[$id] = DBField::create_field('HTMLText', "<a href=\"".$object->FrontEndEditLink()."\">".$value."</a>");
+                                    $dropdownSource[$id] = DBField::create_field('HTMLText', '<a href="'.$object->FrontEndEditLink().'">'.$value."</a>");
                                 }
                             }
                         }

@@ -30,7 +30,6 @@ use SilverStripe\Security\Permission;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPResponse;
 use SunnySideUp\FrontendEditor\Model\FrontEndDataExtension;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorPreviousAndNextProvider;
@@ -75,7 +74,7 @@ class FrontEndEditorPageController extends PageController
      *
      * @var array $allowed_actions
      */
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         "Form" => "->canEditCurrentRecord",
         "edit" => "->canEditCurrentRecord",
         "frontendaddrelation" => "->canEditCurrentRecord",
@@ -87,7 +86,7 @@ class FrontEndEditorPageController extends PageController
         "gotonextpageinsequence" => true,
         "gotoaddanother" => true,
         "debugsequencer" => 'ADMIN'
-    );
+    ];
 
 
     protected function init()
@@ -97,7 +96,6 @@ class FrontEndEditorPageController extends PageController
         header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
         header('Cache-Control: no-store, no-cache, must-revalidate post-check=0, pre-check=0', false);
         header('Pragma: no-cache');
-        Requirements::themedCSS("sunnysideup/frontendeditor: FrontEndEditForm", "frontendeditor");
         $model = $this->request->param("ID");
         if (!$model) {
             $model = $this->Config()->get("default_model");
@@ -115,7 +113,6 @@ class FrontEndEditorPageController extends PageController
                 $this->recordBeingEdited = $model::create();
             }
         }
-        Requirements::javascript("sunnysideup/frontendeditor: app/javascript/RecentlyEdited.js");
     }
 
     public function index()
@@ -157,18 +154,18 @@ class FrontEndEditorPageController extends PageController
         if ($record) {
             $array = [];
             if ($this->ViewLink()) {
-                $array['VIEW'] = array(
+                $array['VIEW'] = [
                     'Title' => 'Read Only',
                     'Description' => 'Non Editable version of the data you are entering',
                     'Link' => $this->ViewLink()
-                );
+                ];
             }
             if ($record->hasMethod('CMSEditLink')) {
-                $array['EDIT'] = array(
+                $array['EDIT'] = [
                     'Title' => 'CMS',
                     'Description' => 'Edit this record in the CMS (back-end)',
                     'Link' => $record->CMSEditLink()
-                );
+                ];
             }
             if (
                 $this->rootParentObject &&
@@ -176,11 +173,11 @@ class FrontEndEditorPageController extends PageController
                 ! $record->FrontEndIsRoot() &&
                 $this->rootParentObject->hasMethod('FrontEndEditLink')
             ) {
-                $array['ROOT'] = array(
+                $array['ROOT'] = [
                     'Title' => $this->rootParentObject->getTitle(),
                     'Description' => 'The root parent of this object',
                     'Link' => $this->rootParentObject->FrontEndEditLink()
-                );
+                ];
             }
             $array = $record->FrontEndAlternativeViewLinks($array);
             if (count($array)) {
@@ -222,7 +219,8 @@ class FrontEndEditorPageController extends PageController
     {
         if ($this->recordBeingEdited && $this->recordBeingEdited->exists()) {
             return $this->recordBeingEdited->canEdit();
-        } elseif ($this->recordBeingEdited && $this->recordBeingEdited->canCreate()) {
+        }
+        if ($this->recordBeingEdited && $this->recordBeingEdited->canCreate()) {
             return true;
         }
         return Permission::check("ADMIN");
@@ -285,9 +283,8 @@ class FrontEndEditorPageController extends PageController
         }
         if (Director::is_ajax()) {
             return 'success';
-        } else {
-            return $this->redirectBack();
         }
+        return $this->redirectBack();
     }
 
 
@@ -380,17 +377,17 @@ class FrontEndEditorPageController extends PageController
     public function GoBackLinks()
     {
         $al = null;
-        $alDone = array($this->recordBeingEdited->ClassName.",".$this->recordBeingEdited->ID => true);
+        $alDone = [$this->recordBeingEdited->ClassName.",".$this->recordBeingEdited->ID => true];
         $sequenceNumber = FrontEndEditorSessionManager::get_sequence_number();
         if ($sequenceNumber) {
             for ($i = $sequenceNumber; $i >=0; $i--) {
                 $value = FrontEndEditorSessionManager::get_sequence_number_details($i);
                 if (!isset($alDone[$value])) {
                     $array = explode(",", $value);
-                    if (count($array) == 2) {
+                    if (count($array) === 2) {
 
 
-                        list($className, $id) = $array;
+                        [$className, $id] = $array;
 
 
                         $obj = $className::get()->byID($id);
@@ -517,10 +514,10 @@ class FrontEndEditorPageController extends PageController
         FrontEndEditorSessionManager::set_note_current_record(true);
         if ($startLink) {
             return $this->redirect($startLink);
-        } else {
-            return $this->redirect('can-not-find-sequence');
         }
+        return $this->redirect('can-not-find-sequence');
     }
+
     public function gotopreviouspageinsequence($request) : HTTPResponse
     {
         FrontEndEditorSessionManager::set_note_current_record(true);
