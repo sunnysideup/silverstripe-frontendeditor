@@ -137,7 +137,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
         /** @var FrontEndEditorPage $page */
         $page = FrontEndEditorPage::get()->setUseCache(true)->first();
         if ($page) {
-            return $page->Link().'startsequence/'.strtolower($this::class).'/';
+            return $page->Link().'startsequence/'.strtolower(static::class).'/';
         }
 
         return '404-front-end-editor-page-not-found';
@@ -171,7 +171,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
         if ($item) {
             return $item->FrontEndEditLink();
         }
-        $page = DataObject::get_one(FrontEndEditorPage::class);
+        $page = FrontEndEditorPage::get()->setUseCache(true)->first();
         if ($page) {
             return $page->Link();
         }
