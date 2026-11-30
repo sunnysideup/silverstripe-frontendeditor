@@ -27,3 +27,10 @@
 
     To include a drop down of options for a Model that is not front end editable you need to
     add the name of the relationship to the FrontEndCustomRelationFields methods return value.
+
+## Outstanding issues (Silverstripe 6 review)
+
+- composer.json: `i-lateral/silverstripe-trumbowyg-htmleditor: *` is unconstrained and SS6 compatibility is unverified (minor).
+- src/Forms/FrontEndEditForm.php: jQuery path `silverstripe/admin: thirdparty/jquery/jquery.js` may not exist in SS6 admin; verify (minor).
+- src/Forms/FrontEndEditForm.php, src/Model/FrontEndDataExtension.php: `DataObjectOneFieldUpdateController` and `setRightTitle` unverified against SS6 / dataobjectsorter (minor).
+- src/FrontEndEditorPageController.php: removed requirements for non-existent `RecentlyEdited.js` and themed CSS `FrontEndEditForm`; supply them in the project if needed (minor).

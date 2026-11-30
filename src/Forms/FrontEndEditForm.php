@@ -5,6 +5,7 @@ namespace SunnySideUp\FrontendEditor\Forms;
 
 
 
+use SilverStripe\Control\Controller;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
 use SilverStripe\Forms\LiteralField;
 use SunnySideUp\FrontendEditor\Forms\Fields\FrontEndExtendedHasOneField;
@@ -346,7 +347,7 @@ class FrontEndEditForm extends Form
             if ($requiredFields && is_array($requiredFields)) {
                 $validator = RequiredFieldsValidator::create($requiredFields);
             } else {
-                $validator = [];
+                $validator = null;
             }
         }
         //set colour to forms border ...
@@ -373,7 +374,7 @@ class FrontEndEditForm extends Form
             "var FrontEndEditFormFormSelector = '#".$this->FormName()."'; ",
             "FrontEndEditFormFormSelector"
         );
-        if (($this->recordBeingEdited && $this->recordBeingEdited->ID) || (isset($_GET["reusedata"]) && $_GET["reusedata"])) {
+        if (($this->recordBeingEdited && $this->recordBeingEdited->ID) || (Controller::curr()->getRequest()->getVar("reusedata"))) {
             $this->loadDataFrom($this->recordBeingEdited);
             $oldData = FrontEndEditorSessionManager::get_form_data();
             if ($oldData && (is_array($oldData) || is_object($oldData))) {

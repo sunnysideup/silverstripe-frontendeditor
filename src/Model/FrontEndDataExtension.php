@@ -17,6 +17,7 @@ namespace SunnySideUp\FrontendEditor\Model;
 
 
 
+use SunnySideUp\FrontendEditor\FrontEndEditorPageController;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Security\Member;
 use SilverStripe\Forms\FieldList;
@@ -195,7 +196,7 @@ class FrontEndDataExtension extends Extension
         //debug::log("---".$frontEndRootParentObjectAsString);
         $this->getOwner()->FrontEndRootCanEditObject = $this->FrontEndRootParentObjectAsString();
         //to complete
-        // if ($this->owner->ClassName == Config::inst()->get("FrontEndEditorPage_Controller", "default_model")) {
+        // if ($this->owner->ClassName == Config::inst()->get(FrontEndEditorPageController::class, "default_model")) {
         // }
     }
 
@@ -203,7 +204,7 @@ class FrontEndDataExtension extends Extension
     {
 
 
-        if ($this->getOwner()->ClassName == Config::inst()->get("FrontEndEditorPage_Controller", "default_model")) {
+        if ($this->getOwner()->ClassName == Config::inst()->get(FrontEndEditorPageController::class, "default_model")) {
             return true;
         }
         return null;
