@@ -18,12 +18,6 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
      *
      * @var string
      */
-    protected $hasOneField = "";
-
-    /**
-     *
-     * @var string
-     */
     protected $hasOneClassName = "";
 
     /**
@@ -39,10 +33,12 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
 
 
 
-    public function __construct($name, $title)
+    /**
+     * @param string $name
+     */
+    public function __construct(protected $hasOneField, $title)
     {
-        $this->hasOneField = $name;
-        return parent::__construct($name, $title);
+        return parent::__construct($this->hasOneField, $title);
     }
 
     /**
@@ -58,7 +54,7 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
         return $this;
     }
 
-    public function getForeignClassName()
+    protected function getForeignClassName()
     {
         return $this->hasOneClassName;
     }
@@ -86,7 +82,7 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
     {
         if (!$this->fieldHolderIsDone) {
             $this->fieldHolderIsDone = true;
-            $fields = new CompositeField();
+            $fields = CompositeField::create();
             $hasOneField = $this->getCalculatedFieldName();
             $hasOneFieldWithID = $this->getCalculatedFieldName(true);
             $hasOneClassName = $this->getForeignClassName();
@@ -102,19 +98,19 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
                         $deleteLink = "";
                         $deleteAlternatives = $this->recordBeingEdited->FrontEndDeleteAlternatives();
                         //note the difference between NULL and FALSE
-                        $deleteAlternative = isset($deleteAlternatives[$hasOneField]) ? $deleteAlternatives[$hasOneField] : null;
+                        $deleteAlternative = $deleteAlternatives[$hasOneField] ?? null;
                         //if object exists:
                         if ($deleteAlternative !== false) {
                             if ($hasOneObject->canDelete()) {
-                                $deleteLink = "<a class=\"frontEndRemoveLink\" href=\"".$this->recordBeingEdited->FrontEndRemoveRelationLink($hasOneField, $hasOneObject->ID)."\">✗</a>";
+                                $deleteLink = '<a class="frontEndRemoveLink" href="'.$this->recordBeingEdited->FrontEndRemoveRelationLink($hasOneField, $hasOneObject->ID).'">✗</a>';
                             }
                         }
                         $this->push(
                             LiteralField::create(
                                 $hasOneFieldWithID."_EDIT",
-                                "<h5 class=\"frontEndEditAndRemoveLinks\"  id=\"EDIT_AND_REMOVE_LINK_HEADING_".$hasOneObject->ClassName."_".$hasOneObject->ID."\">
+                                '<h5 class="frontEndEditAndRemoveLinks"  id="EDIT_AND_REMOVE_LINK_HEADING_'.$hasOneObject->ClassName."_".$hasOneObject->ID."\">
                                     ".$deleteLink."
-                                    <a class=\"frontEndEditLink\" href=\"".$hasOneObject->FrontEndEditLink()."\">".$hasOneObject->FrontEndEditIcon()." ".$hasOneObject->FrontEndShortTitle()."</a>
+                                    <a class=\"frontEndEditLink\" href=\"".$hasOneObject->FrontEndEditLink().'">'.$hasOneObject->FrontEndEditIcon()." ".$hasOneObject->FrontEndShortTitle()."</a>
                                     <div class=\"extendedDescriptionForRelation\">".$hasOneObject->FrontEndExtendedTitle()."</div>
                                 </h5>"
                             )
@@ -128,8 +124,8 @@ class FrontEndExtendedHasOneField extends FrontEndExtendedHasOneOrManyField
                         $this->push(
                             LiteralField::create(
                                 $hasOneFieldWithID."_ADD",
-                                "<h5 class=\"frontEndAddLink\" id=\"ADD_LINK_HEADING_".$hasOneObject->ClassName."\">
-                                    <a href=\"".$this->recordBeingEdited->FrontEndAddRelationLink($hasOneField)."\"><span>[+]</span> "._t("FrontEndEdtior.ADD", "add")." ".$this->Title()."</a>
+                                '<h5 class="frontEndAddLink" id="ADD_LINK_HEADING_'.$hasOneObject->ClassName."\">
+                                    <a href=\"".$this->recordBeingEdited->FrontEndAddRelationLink($hasOneField).'"><span>[+]</span> '._t("FrontEndEdtior.ADD", "add")." ".$this->Title()."</a>
                                 </h5>"
                             )
                         );

@@ -20,14 +20,8 @@ use SilverStripe\Forms\FormField;
 
 class FrontEndEditHasOne extends FormField
 {
-    private $hasOneRelationRecord = null;
-
-    private $originatingRecord = null;
-
-    public function __construct($fieldName, $title, $originatingRecord, $hasOneRelationRecord)
+    public function __construct($fieldName, $title, private $originatingRecord, private $hasOneRelationRecord)
     {
-        $this->hasOneRelationRecord = $hasOneRelationRecord;
-        $this->originatingRecord = $originatingRecord;
         return parent::__construct($fieldName, $title);
     }
 
@@ -54,10 +48,9 @@ class FrontEndEditHasOne extends FormField
             }
         }
         if ($link && $title) {
-            return "<p><a href=\"".$link."\">".$title."</a></p>";
-        } else {
-            return "";
+            return '<p><a href="'.$link.'">'.$title."</a></p>";
         }
+        return "";
     }
 }
 

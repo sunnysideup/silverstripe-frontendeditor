@@ -8,6 +8,10 @@ namespace SunnySideUp\FrontendEditor\Task;
 
 
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use SunnySideUp\FrontendEditor\Task\Silverstripe\Core\Environment;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Core\ClassInfo;
@@ -25,20 +29,18 @@ class FrontEndEditorCheckRootObjectTask extends BuildTask
 
     private static $delete_unlinked_object = false;
 
-    protected $title = "Front End Editor: check root tasks";
+    protected string $title = "Front End Editor: check root tasks";
 
-    protected $description = "
+    protected static string $description = "
 		Check if all the front-end editable objects are in good health. ";
 
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $rootObjectClassName = $this->Config()->get("root_object_class_name");
         $delete = $this->Config()->get("delete_unlinked_object");
-        Silverstripe\Core\Environment::increaseTimeLimitTo(3600);
-        Silverstripe\Core\Environment::increaseMemoryLimitTo('512M');
+        Environment::increaseTimeLimitTo(3600);
+        Environment::increaseMemoryLimitTo('512M');
         $array = ClassInfo::subclassesFor(DataObject::class);
-
-
         foreach ($array as $key => $className) {
 
 
@@ -55,7 +57,7 @@ class FrontEndEditorCheckRootObjectTask extends BuildTask
                         $save = true;
                     }
                     $array = explode(",", $obj->FrontEndRootCanEditObject);
-                    if (count($array) != 2) {
+                    if (count($array) !== 2) {
                         $save = true;
                     } else {
 
@@ -88,9 +90,9 @@ class FrontEndEditorCheckRootObjectTask extends BuildTask
                         } elseif ($obj instanceof SiteTree) {
                             $origStage = Versioned::current_stage();
                             if ($delete) {
-                                foreach (array("Live", "Stage") as $stage) {
+                                foreach (["Live", "Stage"] as $stage) {
                                     Versioned::reading_stage($stage);
-                                    $record = DataObject::get_by_id(SiteTree::class, $obj->ID);
+                                    $record = SiteTree::get()->byID($obj->ID);
 
                                     $descRemoved = '';
                                     $descendantsRemoved = 0;
@@ -103,13 +105,13 @@ class FrontEndEditorCheckRootObjectTask extends BuildTask
                                         // then delete them from the live site too
                                         $descendantsRemoved = 0;
                                         foreach ($descendantIDs as $descID) {
-                                            if ($descendant = DataObject::get_by_id(SiteTree::class, $descID)) {
+                                            if ($descendant = SiteTree::get()->byID($descID)) {
                                                 $descendant->doDeleteFromLive();
                                                 $descendantsRemoved++;
                                             }
                                         }
                                         // delete the record
-                                        if ($stage == "Live") {
+                                        if ($stage === "Live") {
                                             $record->doDeleteFromLive();
                                         } else {
                                             $record->delete();
@@ -134,7 +136,8 @@ class FrontEndEditorCheckRootObjectTask extends BuildTask
                 }
             }
         }
-        echo "==========================";
+        $output->writeln('==========================');
+        return Command::SUCCESS;
     }
 }
 

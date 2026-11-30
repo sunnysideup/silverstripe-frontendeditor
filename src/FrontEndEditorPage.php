@@ -8,13 +8,15 @@ use Page;
 
 class FrontEndEditorPage extends Page
 {
-    private static $icon = "frontendeditor/client/images/treeicons/FrontEndEditorPage";
+    private static $table_name = 'FrontEndEditorPage';
 
-    private static $description = "";
+    private static $cms_icon = "frontendeditor/client/images/treeicons/FrontEndEditorPage";
+
+    private static $class_description = "";
 
     public function canCreate($member = null, $context = [])
     {
-        return FrontEndEditorPage::get()->count() ? false : true;
+        return !FrontEndEditorPage::get()->count();
     }
 
 

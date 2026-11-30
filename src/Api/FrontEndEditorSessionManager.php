@@ -93,7 +93,7 @@ class FrontEndEditorSessionManager extends ModelData
 
         if (count(Controller::curr()->getRequest()->getSession()->get('FEE_GoBackInBrowserSteps'))) {
             $data = explode(",", Controller::curr()->getRequest()->getSession()->get('FEE_GoBackInBrowserStepsDetails'.$sequenceNumber));
-            list($backObjectClassName, $backObjectID) = $data;
+            [$backObjectClassName, $backObjectID] = $data;
         }
         if ($backObjectClassName != $object->ClassName) {
             $sequenceNumber++;
@@ -128,10 +128,10 @@ class FrontEndEditorSessionManager extends ModelData
         $sequenceNumber = Controller::curr()->getRequest()->getSession()->get('FEE_GoBackInBrowserSteps')-1;
 
         $data = explode(",", Controller::curr()->getRequest()->getSession()->get('FEE_GoBackInBrowserStepsDetails'.$sequenceNumber));
-        if (count($data) != 2) {
-            $data = array("", "");
+        if (count($data) !== 2) {
+            $data = ["", ""];
         }
-        list($backObjectClassName, $backObjectID) = $data;
+        [$backObjectClassName, $backObjectID] = $data;
         if ($backObjectClassName && $backObjectID) {
             if (
                 $currentRecord &&
@@ -232,12 +232,12 @@ class FrontEndEditorSessionManager extends ModelData
 
     public static function editable_lists_based_on_can_edit($className)
     {
-        return $className::get()->filter(array('FrontEndRootCanEditObject' => self::get_root_can_edit_object_string()));
+        return $className::get()->filter(['FrontEndRootCanEditObject' => self::get_root_can_edit_object_string()]);
     }
 
     public static function clear_can_edit_object()
     {
-        self::clear_variable('FEE_canEditObject', null);
+        self::clear_variable('FEE_canEditObject');
     }
 
 
@@ -307,7 +307,7 @@ class FrontEndEditorSessionManager extends ModelData
      */
     public static function get_note_current_record(): bool
     {
-        return Controller::curr()->getRequest()->getSession()->get('FEE_SequencerNoteCurrentRecord') ? true : false;
+        return (bool) Controller::curr()->getRequest()->getSession()->get('FEE_SequencerNoteCurrentRecord');
     }
 
 
@@ -331,12 +331,10 @@ class FrontEndEditorSessionManager extends ModelData
         if ($string) {
             if ($asString) {
                 return $string;
-            } else {
-                return self::string_to_object($string);
             }
-        } else {
-            return '';
+            return self::string_to_object($string);
         }
+        return '';
     }
 
 
@@ -362,7 +360,7 @@ class FrontEndEditorSessionManager extends ModelData
     public static function string_to_object($string)
     {
         if ($string) {
-            list($className, $id) = explode(',', $string);
+            [$className, $id] = explode(',', $string);
 
 
 

@@ -36,7 +36,7 @@ class FrontEndFieldsWithAjaxValidation extends ContentController
                 $obj = $className::get()->byID($id);
             } else {
 
-                $obj = DataObject::get_one($className);
+                $obj = $className::get()->setUseCache(true)->first();
             }
             if ($obj && $obj->canEdit()) {
                 $validation = $obj->FrontEndFieldsWithAjaxValidation();

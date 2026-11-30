@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SunnySideUp\FrontendEditor\Interfaces;
 
 
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\DataObjectInterface;
 
 
 

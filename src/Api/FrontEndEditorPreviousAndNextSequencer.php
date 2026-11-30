@@ -47,9 +47,11 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
     abstract public function Title() : string;
 
     private static $singular_name = 'Please override';
+
     abstract public function i18n_singular_name();
 
     private static $plural_name = 'Please override';
+
     abstract public function i18n_plural_name();
 
     /**
@@ -133,9 +135,9 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
     public function Link(): string
     {
         /** @var FrontEndEditorPage $page */
-        $page = DataObject::get_one(FrontEndEditorPage::class);
+        $page = FrontEndEditorPage::get()->setUseCache(true)->first();
         if ($page) {
-            return $page->Link().'startsequence/'.strtolower(get_class($this)).'/';
+            return $page->Link().'startsequence/'.strtolower($this::class).'/';
         }
 
         return '404-front-end-editor-page-not-found';
@@ -165,16 +167,13 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
      */
     public function getPageLink($item = null) : string
     {
-        if ($item === null) {
-            $item = $this->getCurrentRecordBeingEdited();
-        }
+        $item ??= $this->getCurrentRecordBeingEdited();
         if ($item) {
             return $item->FrontEndEditLink();
-        } else {
-            $page = DataObject::get_one(FrontEndEditorPage::class);
-            if ($page) {
-                return $page->Link();
-            }
+        }
+        $page = DataObject::get_one(FrontEndEditorPage::class);
+        if ($page) {
+            return $page->Link();
         }
 
         return '404-can-not-find-page-for-sequence';
@@ -300,6 +299,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
 
             return $this->getPageItem($pos);
         }
+        return null;
     }
 
     public function HasNextPage() : bool
@@ -317,6 +317,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
 
             return $this->getPageItem($pos);
         }
+        return null;
     }
 
     protected $currentRecordBeingEdited = null;
@@ -338,6 +339,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
     }
 
     private static $_count_get_current_record = 0;
+
     /**
      *
      * @return FrontEndEditable|null
@@ -495,9 +497,7 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
      */
     public function getPageItem($pageNumberOrFrontEndUID, $returnPageNumber = false) : FrontEndEditable
     {
-        if ($pageNumberOrFrontEndUID === null) {
-            $pageNumberOrFrontEndUID = $this->FrontEndUID();
-        }
+        $pageNumberOrFrontEndUID ??= $this->FrontEndUID();
         foreach ($this->AllPages() as $count => $item) {
             if (
                 ((int) $count === (int) $pageNumberOrFrontEndUID)
@@ -506,9 +506,8 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
             ) {
                 if ($returnPageNumber) {
                     return $count;
-                } else {
-                    return $item;
                 }
+                return $item;
             }
         }
 
@@ -547,12 +546,8 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
      */
     protected function createStatement($obj, $configs)
     {
-        if (! isset($configs['Min'])) {
-            $configs['Min'] = 0;
-        }
-        if (! isset($configs['Max'])) {
-            $configs['Max'] = 0;
-        }
+        $configs['Min'] ??= 0;
+        $configs['Max'] ??= 0;
         if ($configs['Min'] > $configs['Max']) {
             $configs['Min'] = $configs['Max'];
         }
@@ -562,15 +557,15 @@ abstract class FrontEndEditorPreviousAndNextSequencer extends ModelData
         if ((int) $configs['Max'] === 1) {
             $name = $obj->i18n_singular_name();
         } else {
-            $name = $obj->i18n_plural_name();
+            $name = $obj->plural_name();
         }
         if ((int) $configs['Min'] === 0) {
             return 'create up to '.$configs['Max'] .' new '.$name;
-        } elseif ((int) $configs['Min'] === (int) $configs['Max']) {
-            return 'create '.($configs['Max'] > 1 ? $configs['Max'] : '') .' new '.$name;
-        } else {
-            return 'create between '.$configs['Min'] .' - '.$configs['Max'] .' new '.$name;
         }
+        if ((int) $configs['Min'] === (int) $configs['Max']) {
+            return 'create '.($configs['Max'] > 1 ? $configs['Max'] : '') .' new '.$name;
+        }
+        return 'create between '.$configs['Min'] .' - '.$configs['Max'] .' new '.$name;
     }
 
     protected function editStatement($obj, $configs)

@@ -17,6 +17,7 @@ namespace SunnySideUp\FrontendEditor\Model;
 
 
 
+use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Security\Member;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ReadonlyField;
@@ -31,8 +32,6 @@ use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Model\Explanations\FrontEndEditorRightTitle;
 use SilverStripe\Core\Config\Config;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
-
-use SilverStripe\ORM\Validation\ValidationResult;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\ORM\DB;
 
@@ -45,21 +44,21 @@ use SilverStripe\Core\Extension;
 
 class FrontEndDataExtension extends Extension
 {
-    public static $db = array(
+    public static $db = [
         "FrontEndRootCanEditObject" => "Varchar(150)"
-    );
+    ];
 
-    public static $has_one = array(
+    public static $has_one = [
         "FrontEndEditor" => Member::class
-    );
+    ];
 
-    public static $indexes = array(
+    public static $indexes = [
         "FrontEndRootCanEditObject" => true
-    );
+    ];
 
     public function FieldsToRemoveFromFrontEndDefaults()
     {
-        return array(
+        return [
             "FrontEndEditor",
             "FrontEndRootCanEditObject",
             "URLSegment",
@@ -79,19 +78,19 @@ class FrontEndDataExtension extends Extension
             "ImageTracking",
             "ViewerGroups",
             "EditorGroups"
-        );
+        ];
     }
 
     public function updateCMSFields(FieldList $fields)
     {
-        $link = $this->owner->FrontEndEditLink();
+        $link = $this->getOwner()->FrontEndEditLink();
         if ($link) {
             $fields->addFieldToTab(
                 'Root.FrontEnd',
                 $field1 = ReadonlyField::create(
                     "EditOnTheFrontEnd",
                     "Front-End",
-                    "<a target=\"_blank\" href=\"".$link."\">Open <em>".$this->owner->getTitle()."</em></a>"
+                    '<a target="_blank" href="'.$link.'">Open <em>'.$this->getOwner()->getTitle()."</em></a>"
                 )
             );
 
@@ -105,7 +104,7 @@ class FrontEndDataExtension extends Extension
                 $field2 = ReadonlyField::create(
                     "ParentRootCanEdit",
                     "Root",
-                    "<a target=\"_blank\" href=\"".$rootParentObject->CMSEditLink()."\">Open <em>".$rootParentObject->getTitle()."</em></a>"
+                    '<a target="_blank" href="'.$rootParentObject->CMSEditLink().'">Open <em>'.$rootParentObject->getTitle()."</em></a>"
                 )
             );
 
@@ -118,7 +117,7 @@ class FrontEndDataExtension extends Extension
     {
         $fields->addFieldsToTab(
             'Root.FrontEnd',
-            array(
+            [
                 GridField::create(
                     "ClassExplanation",
                     _t("FrontEndEditor.CLASS_EXPLANATIONS", "Class Explanations"),
@@ -128,7 +127,7 @@ class FrontEndDataExtension extends Extension
                 GridField::create(
                     "RightTitleEditor",
                     _t("FrontEndEditor.FIELD_EXPLANATIONS", "Field Explanations"),
-                    $this->owner->FrontEndRightTitleObjects(),
+                    $this->getOwner()->FrontEndRightTitleObjects(),
                     $config = GridFieldConfig_RecordEditor::create()
                 ),
                 LiteralField::create(
@@ -136,11 +135,11 @@ class FrontEndDataExtension extends Extension
                     "
                     <h2>".
                         _t("FrontEndDataExtension.RELATES_TO", "Relates to")."
-                        <a href=\"".$this->FrontEndRootParentObject()->FrontEndEditLink()."\">".$this->FrontEndRootParentObject()->FrontEndShortTitle()."</a>
+                        <a href=\"".$this->FrontEndRootParentObject()->FrontEndEditLink().'">'.$this->FrontEndRootParentObject()->FrontEndShortTitle()."</a>
                     </h2>
                     <p>".$this->FrontEndRootParentObject()->FrontEndExtendedTitle()."</p>"
                 )
-            )
+            ]
         );
     }
 
@@ -148,21 +147,23 @@ class FrontEndDataExtension extends Extension
     {
         return FrontEndEditorClassExplanation::get()
             ->filter(
-              ['ObjectClassName' => ($this->getOwner()->ClassName ? : get_class($this->owner))]
+              ['ObjectClassName' => ($this->getOwner()->ClassName ? : $this->getOwner()::class)]
             )
             ->first();
     }
+
     /**
      *
      * @return string | null
      */
     public function FrontEndEditLink()
     {
-        $page = DataObject::get_one(FrontEndEditorPage::class);
+        $page = FrontEndEditorPage::get()->setUseCache(true)->first();
         if ($page) {
-            return $page->Link() . "edit/".$this->owner->ClassName."/".$this->owner->ID."/";
-        } elseif ($this->owner->hasMethod("CMSEditLink")) {
-            return $this->owner->CMSEditLink();
+            return $page->Link() . "edit/".$this->getOwner()->ClassName."/".$this->getOwner()->ID."/";
+        }
+        if ($this->getOwner()->hasMethod("CMSEditLink")) {
+            return $this->getOwner()->CMSEditLink();
         }
     }
 
@@ -174,26 +175,25 @@ class FrontEndDataExtension extends Extension
         $code = '';
         if ($short) {
             $code = '✎';
-        } elseif ($this->owner->hasMethod('FrontEndEditIconCode')) {
-            $code = '✎'.$this->owner->FrontEndEditIconCode();
+        } elseif ($this->getOwner()->hasMethod('FrontEndEditIconCode')) {
+            $code = '✎'.$this->getOwner()->FrontEndEditIconCode();
         }
-        $html = '<span class="frontend-edit-icon" style="background-color: '.$this->owner->FrontEndEditColour().'">'.$code.'</span>';
+        $html = '<span class="frontend-edit-icon" style="background-color: '.$this->getOwner()->FrontEndEditColour().'">'.$code.'</span>';
         if ($textOnly) {
             return strip_tags($html);
-        } else {
-            return $html;
         }
+        return $html;
     }
 
     public function FrontEndRightTitleObjects()
     {
-        return FrontEndEditorRightTitle::get()->filter(array("ObjectClassName" => $this->owner->ClassName));
+        return FrontEndEditorRightTitle::get()->filter(["ObjectClassName" => $this->getOwner()->ClassName]);
     }
 
     public function onBeforeWrite()
     {
         //debug::log("---".$frontEndRootParentObjectAsString);
-        $this->owner->FrontEndRootCanEditObject = $this->FrontEndRootParentObjectAsString();
+        $this->getOwner()->FrontEndRootCanEditObject = $this->FrontEndRootParentObjectAsString();
         //to complete
         // if ($this->owner->ClassName == Config::inst()->get("FrontEndEditorPage_Controller", "default_model")) {
         // }
@@ -203,54 +203,57 @@ class FrontEndDataExtension extends Extension
     {
 
 
-        if ($this->owner->ClassName == Config::inst()->get("FrontEndEditorPage_Controller", "default_model")) {
+        if ($this->getOwner()->ClassName == Config::inst()->get("FrontEndEditorPage_Controller", "default_model")) {
             return true;
         }
+        return null;
     }
 
     public function canView($member = null)
     {
-        if ($this->owner->FrontEndRootCanEditObject == FrontEndEditorSessionManager::get_root_can_edit_object_string()) {
+        if ($this->getOwner()->FrontEndRootCanEditObject == FrontEndEditorSessionManager::get_root_can_edit_object_string()) {
             return true;
         }
+        return null;
     }
 
     public function canEdit($member = null)
     {
-        if ($this->owner->FrontEndRootCanEditObject == FrontEndEditorSessionManager::get_root_can_edit_object_string()) {
+        if ($this->getOwner()->FrontEndRootCanEditObject == FrontEndEditorSessionManager::get_root_can_edit_object_string()) {
             return true;
         }
+        return null;
     }
 
     /**
      * uses MyModel::$required_fields
      * @param ValidationResult
      */
-    public function validate(ValidationResult $validationResult)
+    public function updateValidate(ValidationResult $validationResult)
     {
 
-        $requiredFields = Config::inst()->get(get_class($this->owner), 'required_fields');
+        $requiredFields = Config::inst()->get($this->getOwner()::class, 'required_fields');
         if ($requiredFields) {
             foreach ($requiredFields as $name) {
                 $error = false;
-                if ($this->owner->hasMethod($name)) {
-                    $object = $this->owner->$name();
+                if ($this->getOwner()->hasMethod($name)) {
+                    $object = $this->getOwner()->$name();
                     if (! $object->exists()) {
                         $error = true;
                     }
-                } elseif (! $this->owner->$name) {
+                } elseif (! $this->getOwner()->$name) {
                     $error = true;
                 }
                 if ($error) {
-                    $label = $this->owner->fieldLabel($name);
+                    $label = $this->getOwner()->fieldLabel($name);
                     $errorMessage = _t(
                         'Form.FIELDISREQUIRED',
                         '{name} is required',
-                        array(
+                        [
                             'name' => strip_tags(
                                 '"' .$label . '"'
                             )
-                        )
+                        ]
                     );
                     $validationResult->addFieldError($errorMessage, $name);
                 }
@@ -266,9 +269,9 @@ class FrontEndDataExtension extends Extension
     {
         $array = [];
         $al = ArrayList::create();
-        $array[$this->owner->ClassName."-".$this->owner->ID] = $this->owner;
-        if ($this->owner->hasMethod("FrontEndParentObject")) {
-            $parent = $this->owner->FrontEndParentObject();
+        $array[$this->getOwner()->ClassName."-".$this->getOwner()->ID] = $this->getOwner();
+        if ($this->getOwner()->hasMethod("FrontEndParentObject")) {
+            $parent = $this->getOwner()->FrontEndParentObject();
             while ($parent && $parent->exists()) {
                 $array[$parent->ClassName."-".$parent->ID] = $parent;
                 if ($parent->FrontEndIsRoot()) {
@@ -290,12 +293,12 @@ class FrontEndDataExtension extends Extension
 
     public function FrontEndRemoveRelationLink($relationField, $foreignID)
     {
-        return DataObject::get_one(FrontEndEditorPage::class)->FrontEndRemoveRelationLink($this->owner, $relationField, $foreignID);
+        return FrontEndEditorPage::get()->setUseCache(true)->first()->FrontEndRemoveRelationLink($this->getOwner(), $relationField, $foreignID);
     }
 
     public function FrontEndAddRelationLink($relationField)
     {
-        return DataObject::get_one(FrontEndEditorPage::class)->FrontEndAddRelationLink($this->owner, $relationField);
+        return FrontEndEditorPage::get()->setUseCache(true)->first()->FrontEndAddRelationLink($this->getOwner(), $relationField);
     }
 
     private static $_front_end_root_parent_object = [];
@@ -306,11 +309,11 @@ class FrontEndDataExtension extends Extension
      */
     public function FrontEndRootParentObject()
     {
-        $uid = $this->owner->FrontEndUID();
+        $uid = $this->getOwner()->FrontEndUID();
         if (!isset(self::$_front_end_root_parent_object[$uid])) {
-            $returnObject = $this->owner;
-            if ($this->owner->hasMethod("FrontEndParentObject")) {
-                $parent = $this->owner->FrontEndParentObject();
+            $returnObject = $this->getOwner();
+            if ($this->getOwner()->hasMethod("FrontEndParentObject")) {
+                $parent = $this->getOwner()->FrontEndParentObject();
                 $x = 0;
                 while (
                     $parent &&
@@ -335,12 +338,11 @@ class FrontEndDataExtension extends Extension
 
     public function FrontEndIsRoot()
     {
-        $parent = $this->owner->FrontEndRootParentObject();
+        $parent = $this->getOwner()->FrontEndRootParentObject();
         if ($parent) {
-            return $parent->FrontEndUID() === $this->owner->FrontEndUID();
-        } else {
-            return true;
+            return $parent->FrontEndUID() === $this->getOwner()->FrontEndUID();
         }
+        return true;
     }
 
     /**
@@ -349,7 +351,7 @@ class FrontEndDataExtension extends Extension
      */
     public function FrontEndRootParentObjectAsString() : string
     {
-        $obj = $this->owner->FrontEndRootParentObject();
+        $obj = $this->getOwner()->FrontEndRootParentObject();
         if ($obj && $obj->ID) {
             return FrontEndEditorSessionManager::object_to_string($obj);
         }
@@ -364,26 +366,26 @@ class FrontEndDataExtension extends Extension
      */
     public function FrontEndAddRootParentObject($rootObject, $write = false)
     {
-        $this->owner->FrontEndRootCanEditObject = FrontEndEditorSessionManager::object_to_string($rootObject);
+        $this->getOwner()->FrontEndRootCanEditObject = FrontEndEditorSessionManager::object_to_string($rootObject);
         if ($write) {
-            if ($this->owner instanceof SiteTree) {
-                $this->owner->writeToStage('Stage');
-                $this->owner->publish('Stage', 'Live');
+            if ($this->getOwner() instanceof SiteTree) {
+                $this->getOwner()->writeToStage('Stage');
+                $this->getOwner()->publish('Stage', 'Live');
             } else {
-                $this->owner->write();
+                $this->getOwner()->write();
             }
         }
-        return $this->owner;
+        return $this->getOwner();
     }
 
     public function FrontEndUID() : string
     {
-        return FrontEndEditorSessionManager::object_to_string($this->owner);
+        return FrontEndEditorSessionManager::object_to_string($this->getOwner());
     }
 
     public function FrontEndShortAndExtendedTitle()
     {
-        return $this->owner->FrontEndShortTitle()." - ".$this->owner->FrontEndExtendedTitle();
+        return $this->getOwner()->FrontEndShortTitle()." - ".$this->getOwner()->FrontEndExtendedTitle();
     }
 
     /**
@@ -395,21 +397,21 @@ class FrontEndDataExtension extends Extension
     {
 
 
-        $className = $this->owner->ClassName;
+        $className = $this->getOwner()->ClassName;
         if ($rootParent) {
             $myObj = $rootParent;
         } else {
-            $myObj = $this->owner;
+            $myObj = $this->getOwner();
         }
         $rootObjectAsString = $myObj->FrontEndRootParentObjectAsString();
 
 
-        $list = $className::get()->filter(array("FrontEndRootCanEditObject" => $rootObjectAsString));
+        $list = $className::get()->filter(["FrontEndRootCanEditObject" => $rootObjectAsString]);
         if (! $includeMe) {
-            $list = $list->exclude(array("ID" => $this->owner->ID));
+            $list = $list->exclude(["ID" => $this->getOwner()->ID]);
         }
         if (! $rootObjectAsString) {
-            $list = $list->filter(array("ID" => 0));
+            $list = $list->filter(["ID" => 0]);
         }
         return $list;
     }
@@ -428,29 +430,29 @@ class FrontEndDataExtension extends Extension
     {
 
 
-        return $className::get()->filter(array('FrontEndRootCanEditObject' => $this->owner->FrontEndRootCanEditObject));
+        return $className::get()->filter(['FrontEndRootCanEditObject' => $this->getOwner()->FrontEndRootCanEditObject]);
     }
 
-    public function requireDefaultRecords()
+    public function onRequireDefaultRecords()
     {
         if (isset($_GET['righttitles'])) {
-            $fieldLabels = $this->owner->FieldLabels();
-            $rightTitles = Config::inst()->get($this->owner->ClassName, "field_labels_right");
+            $fieldLabels = $this->getOwner()->FieldLabels();
+            $rightTitles = Config::inst()->get($this->getOwner()->ClassName, "field_labels_right");
             if (!is_array($rightTitles)) {
                 $rightTitles = [];
             }
-            $rightTitles = array_merge($rightTitles, $this->owner->RightTitlesForFrontEnd());
+            $rightTitles = array_merge($rightTitles, $this->getOwner()->RightTitlesForFrontEnd());
             $fieldsToRemoveFromFrontEnd = array_merge(
-                (array) $this->owner->FieldsToRemoveFromFrontEnd(),
-                (array) $this->owner->FieldsToRemoveFromFrontEndDefaults()
+                (array) $this->getOwner()->FieldsToRemoveFromFrontEnd(),
+                (array) $this->getOwner()->FieldsToRemoveFromFrontEndDefaults()
             );
             foreach ($fieldLabels as $fieldName => $fieldLabel) {
                 if (!in_array($fieldName, $fieldsToRemoveFromFrontEnd)) {
-                    DB::alteration_message("Adding right title for ".$this->owner->ClassName.".".$fieldName);
+                    DB::alteration_message("Adding right title for ".$this->getOwner()->ClassName.".".$fieldName);
                     $obj = FrontEndEditorRightTitle::add_or_find_field(
-                        $this->owner->ClassName,
+                        $this->getOwner()->ClassName,
                         $fieldName,
-                        isset($rightTitles[$fieldName]) ? $rightTitles[$fieldName] : ""
+                        $rightTitles[$fieldName] ?? ""
                     );
                 }
             }
