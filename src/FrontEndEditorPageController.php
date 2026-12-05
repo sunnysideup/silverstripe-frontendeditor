@@ -3,20 +3,6 @@
 namespace SunnySideUp\FrontendEditor;
 
 use PageController;
-
-
-
-
-
-
-
-
-
-
-
-
-
-use SilverStripe\View\Requirements;
 use SilverStripe\ORM\DataObject;
 use SunnySideUp\FrontendEditor\Api\FrontEndEditorSessionManager;
 use SilverStripe\Forms\Form;
